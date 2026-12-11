@@ -1,4 +1,11 @@
 package org.example.models;
 
-public class CitaJsonRecord {
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
+public record CitaJsonRecord(
+        LocalDate fecha,
+        String motivo,
+        BigDecimal importe
+) {
 }
