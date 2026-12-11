@@ -138,4 +138,28 @@ public class JdbcService {
         }
     }
 
+    // H5: Importe total facturado por cada cliente, identificado por su id
+    public Map<Integer, BigDecimal> facturacionPorCliente() {
+        String sql = """
+                SELECT c.id, COALESCE(SUM(ci.importe), 0.00) AS total_facturado
+                FROM cliente c
+                LEFT JOIN cita ci ON ci.cliente_id = c.id
+                GROUP BY c.id
+                ORDER BY c.id
+                """;
+
+        Map<Integer, BigDecimal> resultado = new LinkedHashMap<>();
+
+        try (Connection conn = DatabaseConfig.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                resultado.put(rs.getInt("id"), rs.getBigDecimal("total_facturado"));
+            }
+            return resultado;
+        } catch (SQLException e) {
+            throw new RuntimeException("Error al consultar facturación por cliente", e);
+        }
+    }
 }
