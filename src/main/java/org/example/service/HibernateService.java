@@ -46,4 +46,41 @@ public class HibernateService {
         }
     }
 
+    // H8: Mover una cita a otro cliente conservando fecha, motivo e importe
+    public boolean moverCita(int citaId, int clienteDestinoId) {
+        Transaction tx = null;
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            tx = session.beginTransaction();
+            CitaRepository citaRepo = new CitaRepository(session);
+            ClienteRepository clienteRepo = new ClienteRepository(session);
+
+            Optional<Cita> citaOpt = citaRepo.findById(citaId);
+            Optional<Cliente> destinoOpt = clienteRepo.findById(clienteDestinoId);
+
+            if (citaOpt.isEmpty() || destinoOpt.isEmpty()) {
+                tx.rollback();
+                return false;
+            }
+
+            Cita cita = citaOpt.get();
+            Cliente destino = destinoOpt.get();
+            Cliente origen = cita.getCliente();
+
+            if (origen != null && !origen.getId().equals(destino.getId())) {
+                origen.removeCita(cita);
+                destino.addCita(cita);
+            } else if (origen == null) {
+                destino.addCita(cita);
+            }
+
+            tx.commit();
+            return true;
+        } catch (Exception e) {
+            if (tx != null && tx.getStatus().canRollback()) {
+                tx.rollback();
+            }
+            throw new RuntimeException("Error al mover la cita", e);
+        }
+    }
+
 }
