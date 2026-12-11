@@ -90,4 +90,52 @@ public class JdbcService {
         }
     }
 
+    // H4: Registrar una cita para un cliente existente y actualizar ultima_cita (todo o nada)
+    public void registrarCita(int clienteId, Cita cita) {
+        String sqlExisteCliente = "SELECT ultima_cita FROM cliente WHERE id = ?";
+        String sqlInsertCita = "INSERT INTO cita (fecha, motivo, importe, cliente_id) VALUES (?, ?, ?, ?)";
+        String sqlUpdateCliente = "UPDATE cliente SET ultima_cita = ? WHERE id = ?";
+
+        try (Connection conn = DatabaseConfig.getConnection()) {
+            conn.setAutoCommit(false);
+
+            try (PreparedStatement psSelect = conn.prepareStatement(sqlExisteCliente);
+                 PreparedStatement psInsert = conn.prepareStatement(sqlInsertCita);
+                 PreparedStatement psUpdate = conn.prepareStatement(sqlUpdateCliente)) {
+
+                psSelect.setInt(1, clienteId);
+                LocalDate ultimaActual;
+                try (ResultSet rs = psSelect.executeQuery()) {
+                    if (!rs.next()) {
+                        throw new IllegalArgumentException("No existe el cliente con id " + clienteId);
+                    }
+                    Date fechaDb = rs.getDate("ultima_cita");
+                    ultimaActual = fechaDb != null ? fechaDb.toLocalDate() : null;
+                }
+
+                psInsert.setDate(1, Date.valueOf(cita.getFecha()));
+                psInsert.setString(2, cita.getMotivo());
+                psInsert.setBigDecimal(3, cita.getImporte());
+                psInsert.setInt(4, clienteId);
+                psInsert.executeUpdate();
+
+                LocalDate nuevaUltima = cita.getFecha();
+                if (ultimaActual != null && ultimaActual.isAfter(nuevaUltima)) {
+                    nuevaUltima = ultimaActual;
+                }
+
+                psUpdate.setDate(1, Date.valueOf(nuevaUltima));
+                psUpdate.setInt(2, clienteId);
+                psUpdate.executeUpdate();
+
+                conn.commit();
+            } catch (Exception e) {
+                conn.rollback();
+                throw new RuntimeException("Error en registrarCita; transacción revertida", e);
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Error de conexión JDBC en registrarCita", e);
+        }
+    }
+
 }
