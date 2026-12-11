@@ -38,4 +38,12 @@ public class HibernateService {
         }
     }
 
+    // H7: Ver la ficha completa de un cliente con todas sus citas
+    public Optional<Cliente> buscarFichaCompleta(int clienteId) {
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            ClienteRepository clienteRepo = new ClienteRepository(session);
+            return clienteRepo.findFichaCompletaById(clienteId);
+        }
+    }
+
 }
