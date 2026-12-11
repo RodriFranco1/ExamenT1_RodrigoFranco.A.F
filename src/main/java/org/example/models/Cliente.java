@@ -5,6 +5,7 @@ import lombok.*;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 @Entity
@@ -41,7 +42,7 @@ public class Cliente {
     @Column(name = "ultima_cita")
     private LocalDate ultimaCita;
 
-    @OneToMany(mappedBy = "cliente", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "cliente", cascade = CascadeType.ALL)
     @Builder.Default
     private List<Cita> citas = new ArrayList<>();
 
@@ -54,7 +55,29 @@ public class Cliente {
     }
 
     public void removeCita(Cita cita) {
-        citas.remove(cita);
-        cita.setCliente(null);
+        if (cita == null) {
+            return;
+        }
+
+        boolean eliminada = false;
+        Iterator<Cita> iterator = citas.iterator();
+        while (iterator.hasNext()) {
+            Cita existente = iterator.next();
+            if (existente == cita || (cita.getId() != null && cita.getId().equals(existente.getId()))) {
+                iterator.remove();
+                existente.setCliente(null);
+                eliminada = true;
+                break;
+            }
+        }
+
+        if (eliminada) {
+            cita.setCliente(null);
+            ultimaCita = citas.stream()
+                    .map(Cita::getFecha)
+                    .filter(java.util.Objects::nonNull)
+                    .max(LocalDate::compareTo)
+                    .orElse(null);
+        }
     }
 }

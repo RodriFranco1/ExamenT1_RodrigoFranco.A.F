@@ -12,6 +12,7 @@ import java.math.BigDecimal;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Locale;
 
 public class Main {
 
@@ -90,6 +91,7 @@ public class Main {
             // H9: Listar citas caras por encima de un importe mínimo
             System.out.println("H9 -> Citas con importe > 150.00€:");
             hibernateService.citasCaras(new BigDecimal("150.00")).forEach(cita -> System.out.printf(
+                    Locale.US,
                     "   * %s | %s | %.2f€ | Cliente: %s | Contacto: %s%n",
                     cita.getFecha(),
                     cita.getMotivo(),

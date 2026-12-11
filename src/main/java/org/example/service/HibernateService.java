@@ -66,11 +66,18 @@ public class HibernateService {
             Cliente destino = destinoOpt.get();
             Cliente origen = cita.getCliente();
 
-            if (origen != null && !origen.getId().equals(destino.getId())) {
-                origen.removeCita(cita);
-                destino.addCita(cita);
-            } else if (origen == null) {
-                destino.addCita(cita);
+            if (origen != null && origen.getId().equals(destino.getId())) {
+                tx.commit();
+                return true;
+            }
+
+            if (origen != null) {
+                origen.getCitas().remove(cita);
+            }
+
+            cita.setCliente(destino);
+            if (!destino.getCitas().contains(cita)) {
+                destino.getCitas().add(cita);
             }
 
             tx.commit();
@@ -83,7 +90,7 @@ public class HibernateService {
         }
     }
 
-    // H9: Listar citas con importe mostrando fecha, motivo, importe, cliente y personaContacto, ordenadas de mayor a menor
+    // H9: Listar citas con importe > parámetro, mostrando fecha, motivo, importe, cliente y personaContacto, ordenadas de mayor a menor
     public List<Cita> citasCaras(BigDecimal importeMinimo) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             CitaRepository citaRepo = new CitaRepository(session);

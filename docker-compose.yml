@@ -1,0 +1,17 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: ad_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: ad
+      MYSQL_USER: user
+      MYSQL_PASSWORD: pwd
+    ports:
+      - "3311:3306"
+    volumes:
+      - ad_mysql_data:/var/lib/mysql
+
+volumes:
+  ad_mysql_data:

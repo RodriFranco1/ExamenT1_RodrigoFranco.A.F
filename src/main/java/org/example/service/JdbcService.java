@@ -66,6 +66,9 @@ public class JdbcService {
 
                     if (c.citas() != null) {
                         for (CitaJsonRecord cita : c.citas()) {
+                            if (cita.fecha() == null || cita.importe() == null) {
+                                throw new SQLException("Cita sin fecha o importe para el cliente " + c.nombre());
+                            }
                             psCita.setDate(1, Date.valueOf(cita.fecha()));
                             psCita.setString(2, cita.motivo());
                             psCita.setBigDecimal(3, cita.importe());
@@ -92,6 +95,9 @@ public class JdbcService {
 
     // H4: Registrar una cita para un cliente existente y actualizar ultima_cita (todo o nada)
     public void registrarCita(int clienteId, Cita cita) {
+        if (cita == null || cita.getFecha() == null || cita.getImporte() == null) {
+            throw new IllegalArgumentException("La cita debe tener fecha e importe");
+        }
         String sqlExisteCliente = "SELECT ultima_cita FROM cliente WHERE id = ?";
         String sqlInsertCita = "INSERT INTO cita (fecha, motivo, importe, cliente_id) VALUES (?, ?, ?, ?)";
         String sqlUpdateCliente = "UPDATE cliente SET ultima_cita = ? WHERE id = ?";
