@@ -83,4 +83,11 @@ public class HibernateService {
         }
     }
 
+    // H9: Listar citas con importe mostrando fecha, motivo, importe, cliente y personaContacto, ordenadas de mayor a menor
+    public List<Cita> citasCaras(BigDecimal importeMinimo) {
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            CitaRepository citaRepo = new CitaRepository(session);
+            return citaRepo.findCaras(importeMinimo);
+        }
+    }
 }
