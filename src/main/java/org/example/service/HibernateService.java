@@ -1,4 +1,41 @@
 package org.example.service;
 
+import org.example.config.HibernateUtil;
+import org.example.models.Cita;
+import org.example.models.Cliente;
+import org.example.repository.CitaRepository;
+import org.example.repository.ClienteRepository;
+import org.hibernate.Session;
+import org.hibernate.Transaction;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Optional;
+
 public class HibernateService {
+
+    // H6: Guardar un cliente nuevo junto con sus citas en una sola operación
+    public Cliente guardarClienteConCitas(Cliente cliente, List<Cita> citas) {
+        Transaction tx = null;
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            tx = session.beginTransaction();
+            ClienteRepository clienteRepo = new ClienteRepository(session);
+
+            if (citas != null) {
+                for (Cita cita : citas) {
+                    cliente.addCita(cita);
+                }
+            }
+
+            clienteRepo.save(cliente);
+            tx.commit();
+            return cliente;
+        } catch (Exception e) {
+            if (tx != null && tx.getStatus().canRollback()) {
+                tx.rollback();
+            }
+            throw new RuntimeException("Error al guardar cliente con citas", e);
+        }
+    }
+
 }
